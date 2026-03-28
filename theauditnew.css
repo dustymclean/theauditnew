@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Audit | Pixie's Pantry</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$','$'],['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']], processEscapes: true },
+      options: { enableMenu: false }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --rose: #e11d48;
+      --rose-light: #fff1f2;
+      --rose-mid: #fecdd3;
+      --amber: #d97706;
+      --amber-light: #fef3c7;
+      --slate-950: #020617;
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-400: #94a3b8;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50:  #f8fafc;
+      --white: #ffffff;
+      --bg: #fbf9f7;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(900px 500px at 15% 8%, rgba(225,29,72,0.07), transparent 60%),
+        radial-gradient(700px 500px at 85% 12%, rgba(217,119,6,0.06), transparent 65%);
+      background-attachment: fixed;
+      color: #1e293b;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1,h2,h3,h4,h5 { font-family: 'Playfair Display', serif; }
+
+    .serif { font-family: 'Playfair Display', serif; }
+    .sans  { font-family: 'Inter', sans-serif; }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(251,249,247,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(226,232,240,0.6);
+      transition: background 0.3s;
+    }
+    .nav-inner {
+      max-width: 80rem; margin: 0 auto;
+      padding: 0 2rem;
+      height: 5.5rem;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-brand { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
+    .nav-brand-text { font-family: 'Playfair Display', serif; font-size: 1.4rem; display: flex; align-items: baseline; gap: 0.4rem; line-height: 1; }
+    .brand-pink { color: #e11d48; font-weight: 700; }
+    .brand-gray { color: #94a3b8; font-weight: 300; font-style: italic; }
+    .nav-links { display: flex; align-items: center; gap: 2rem; }
+    .nav-links a { font-size: 10px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.2em; color: #94a3b8; text-decoration: none; transition: color 0.2s; }
+    .nav-links a:hover { color: #e11d48; }
+    .nav-cta {
+      display: flex; align-items: center; gap: 0.6rem;
+      background: #0f172a; color: white; padding: 0.7rem 1.5rem;
+      border-radius: 9999px; text-decoration: none; font-size: 10px;
+      font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase;
+      transition: background 0.2s; box-shadow: 0 4px 20px rgba(15,23,42,0.15);
+    }
+    .nav-cta:hover { background: #1e293b; }
+    .nav-cta svg { color: #e11d48; }
+
+    /* MOBILE TOGGLE BUTTON (Hidden on Desktop) */
+    .mobile-toggle {
+      display: none;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 0.5rem;
+    }
+
+    /* HERO */
+    .hero {
+      padding: 9rem 2rem 5rem;
+      max-width: 56rem; margin: 0 auto;
+      text-align: center;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      padding: 0.4rem 1.2rem; background: white;
+      border: 1px solid #fecdd3; border-radius: 9999px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      margin-bottom: 2.5rem;
+    }
+    .hero-badge span { font-size: 9px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5em; color: #e11d48; }
+    .hero-badge svg { width: 12px; height: 12px; color: #f43f5e; }
+    .hero h1 { font-size: clamp(3.5rem, 8vw, 6rem); letter-spacing: -0.03em; color: #0f172a; line-height: 1; margin-bottom: 2.5rem; }
+    .hero-intro {
+      background: rgba(255,255,255,0.5); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.8); border-radius: 2rem;
+      padding: 2.5rem 3rem; text-align: left;
+    }
+    .hero-intro p {
+      font-family: 'Playfair Display', serif; font-style: italic;
+      font-size: 1.1rem; line-height: 1.85; color: #475569;
+    }
+    .hero-intro p + p { margin-top: 1.25rem; }
+    .hero-tagline {
+      font-family: 'Inter', sans-serif; font-style: normal; font-weight: 900;
+      font-size: 10px; letter-spacing: 0.35em; text-transform: uppercase;
+      background: linear-gradient(to right, #b45309, #d97706, #92400e);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      display: block; margin-top: 1.5rem;
+    }
+
+    /* SECTION LABELS */
+    .section-label { font-size: 9px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5em; color: #94a3b8; display: block; margin-bottom: 1rem; }
+
+    /* METHODOLOGY */
+    .methodology { padding: 6rem 2rem; background: white; border-top: 1px solid var(--slate-100); border-bottom: 1px solid var(--slate-100); }
+    .methodology-inner { max-width: 80rem; margin: 0 auto; }
+    .methodology-header { margin-bottom: 4rem; }
+    .methodology-header h2 { font-size: clamp(2rem, 4vw, 3rem); color: #0f172a; line-height: 1.15; margin-top: 0.75rem; }
+    .methodology-header h2 em { color: #94a3b8; }
+    .methodology-quote {
+      margin-top: 1.5rem; padding-left: 1.25rem; border-left: 2px solid #fecdd3;
+      font-family: 'Playfair Display', serif; font-style: italic;
+      color: #64748b; font-size: 1.1rem; line-height: 1.7; max-width: 36rem;
+    }
+    .pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem; margin-top: 3rem; }
+    .pillar {
+      background: var(--slate-50); border: 1px solid var(--slate-100);
+      border-radius: 2rem; padding: 2rem 2rem 2.5rem;
+      transition: box-shadow 0.3s, border-color 0.3s, transform 0.3s;
+    }
+    .pillar:hover { box-shadow: 0 20px 40px rgba(0,0,0,0.07); border-color: #fecdd3; transform: translateY(-2px); }
+    .pillar-tag { font-size: 8px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.4em; color: #e11d48; display: block; margin-bottom: 0.75rem; }
+    .pillar h3 { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: #0f172a; margin-bottom: 0.75rem; }
+    .pillar p { font-size: 0.85rem; color: #64748b; line-height: 1.7; }
+
+    /* MGV-1 MATRIX */
+    .matrix-section { padding: 6rem 2rem; background: var(--bg); }
+    .matrix-inner { max-width: 80rem; margin: 0 auto; }
+    .matrix-header { text-align: center; margin-bottom: 3.5rem; }
+    .matrix-header h2 { font-size: clamp(2rem, 4vw, 3rem); color: #020617; margin-top: 0.75rem; }
+    .matrix-header p { font-family: 'Playfair Display', serif; font-style: italic; color: #64748b; font-size: 1.05rem; margin-top: 1rem; max-width: 40rem; margin-left: auto; margin-right: auto; }
+    .table-wrap { overflow-x: auto; border-radius: 2rem; border: 1px solid var(--slate-200); box-shadow: 0 20px 50px rgba(0,0,0,0.06); background: white; }
+    table { width: 100%; border-collapse: collapse; min-width: 900px; }
+    thead tr { background: var(--slate-50); border-bottom: 1px solid var(--slate-200); }
+    thead th { padding: 1.25rem 2rem; font-size: 9px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.12em; color: #94a3b8; text-align: left; }
+    thead th:nth-child(1) { width: 20%; }
+    thead th:nth-child(2) { width: 45%; }
+    thead th:nth-child(3) { width: 35%; }
+    tbody tr { border-bottom: 1px solid #f8fafc; transition: background 0.15s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #fafafa; }
+    td { padding: 1.75rem 2rem; vertical-align: top; }
+    td:nth-child(1) .domain-name { font-size: 1rem; font-weight: 700; color: #020617; display: block; margin-bottom: 0.25rem; }
+    td:nth-child(1) .domain-tag { font-size: 8px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.35em; color: #e11d48; }
+    td:nth-child(2) { font-family: 'Playfair Display', serif; font-style: italic; font-size: 0.95rem; color: #475569; line-height: 1.75; }
+    td:nth-child(3) { background: #fff8f8; }
+    .fail-label { font-size: 9px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.1em; color: #dc2626; display: block; margin-bottom: 0.5rem; text-decoration: underline; }
+    td:nth-child(3) p { font-size: 0.82rem; color: #64748b; line-height: 1.6; }
+
+    /* EXPOSITION SECTIONS */
+    .exposition { padding: 6rem 2rem; }
+    .exposition-inner { max-width: 64rem; margin: 0 auto; }
+    .exposition h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); color: #0f172a; line-height: 1.2; margin-bottom: 2rem; }
+    .expo-intro p { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.1rem; color: #64748b; line-height: 1.8; }
+    .expo-intro p + p { margin-top: 1.25rem; }
+
+    /* NUMBERED SECTIONS */
+    .numbered-sections { display: flex; flex-direction: column; gap: 4rem; margin-top: 4rem; }
+    .num-section { position: relative; }
+    .num-header { display: flex; align-items: flex-start; gap: 1.5rem; margin-bottom: 1.5rem; }
+    .num-badge { font-family: 'Playfair Display', serif; font-size: 4rem; color: #fecdd3; line-height: 1; flex-shrink: 0; user-select: none; }
+    .num-title { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: #0f172a; font-weight: 700; margin-top: 0.75rem; }
+    .num-body { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1rem; color: #64748b; line-height: 1.85; }
+    .num-body p + p { margin-top: 1.25rem; }
+    .num-body strong { font-style: normal; color: #0f172a; }
+
+    /* EXECUTION STRATEGY BOX */
+    .strategy-box { background: var(--slate-50); border: 1px solid var(--slate-100); border-radius: 1.5rem; padding: 2rem; margin: 1.5rem 0; }
+    .strategy-label { font-size: 9px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.4em; color: #020617; margin-bottom: 1.25rem; display: block; }
+    .strategy-list { list-style: none; display: flex; flex-direction: column; gap: 1.25rem; }
+    .strategy-item { display: flex; gap: 1rem; font-size: 0.875rem; color: #475569; line-height: 1.65; }
+    .strategy-dot { width: 6px; height: 6px; border-radius: 9999px; background: #e11d48; flex-shrink: 0; margin-top: 0.45rem; }
+    .strategy-item strong { color: #0f172a; }
+
+    /* ACCORDION */
+    details { border: 1px solid var(--slate-100); border-radius: 1.5rem; overflow: hidden; margin-top: 1.5rem; }
+    summary {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.25rem 1.5rem; background: var(--slate-50);
+      cursor: pointer; list-style: none; transition: background 0.2s;
+    }
+    summary:hover { background: var(--slate-100); }
+    summary::-webkit-details-marker { display: none; }
+    .summary-label { font-size: 9px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.3em; color: #e11d48; }
+    .summary-chevron { width: 16px; height: 16px; color: #94a3b8; transition: transform 0.3s; flex-shrink: 0; }
+    details[open] .summary-chevron { transform: rotate(180deg); }
+    .accordion-body { padding: 1.5rem; background: white; border-top: 1px solid var(--slate-100); }
+    .accordion-body-label { font-size: 9px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.12em; color: #0f172a; margin-bottom: 0.75rem; display: block; }
+    .accordion-body p { font-size: 0.875rem; color: #64748b; line-height: 1.75; }
+    .accordion-body p + p { margin-top: 0.75rem; }
+
+    /* FIELD GUIDE */
+    .field-guide { padding: 6rem 2rem; background: white; border-top: 1px solid var(--slate-100); border-bottom: 1px solid var(--slate-100); }
+    .field-guide-inner { max-width: 56rem; margin: 0 auto; }
+    .field-guide h2 { text-align: center; font-size: clamp(1.5rem, 3vw, 2rem); font-style: italic; color: #0f172a; margin-bottom: 3.5rem; }
+    .faq-list { display: flex; flex-direction: column; gap: 3rem; }
+    .faq-item {}
+    .faq-q { font-weight: 700; font-size: 1.05rem; color: #0f172a; margin-bottom: 0.75rem; line-height: 1.4; }
+    .faq-a { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1rem; color: #64748b; line-height: 1.85; }
+    .faq-divider { border: none; border-top: 1px solid var(--slate-100); }
+
+    /* CLINICAL BRIDGE */
+    .bridge { padding: 6rem 2rem; background: var(--bg); }
+    .bridge-inner { max-width: 80rem; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; }
+    @media (max-width: 900px) { .bridge-inner { grid-template-columns: 1fr; } }
+    .bridge-left {}
+    .bridge-left h2 { font-size: clamp(1.75rem, 3vw, 2.75rem); color: #0f172a; line-height: 1.15; margin-top: 0.75rem; margin-bottom: 1.5rem; }
+    .bridge-left .intro-quote { font-family: 'Playfair Display', serif; font-style: italic; color: #64748b; font-size: 1.05rem; line-height: 1.75; margin-bottom: 3rem; }
+    .science-block { border-left: 4px solid #fecdd3; padding-left: 1.75rem; margin-bottom: 2rem; }
+    .science-block.amber { border-color: #fde68a; }
+    .science-label { font-size: 9px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.12em; color: #e11d48; display: block; margin-bottom: 0.6rem; }
+    .science-label.amber { color: #d97706; }
+    .science-block p { font-family: 'Playfair Display', serif; font-style: italic; font-size: 0.95rem; color: #64748b; line-height: 1.75; }
+
+    /* DARK REGISTRY CARD */
+    .registry-card {
+      background: #0f172a; border-radius: 2.5rem; padding: 3rem;
+      color: white; position: relative; overflow: hidden;
+      box-shadow: 0 30px 60px rgba(15,23,42,0.25);
+    }
+    .registry-glow {
+      position: absolute; top: 0; right: 0; width: 18rem; height: 18rem;
+      background: rgba(225,29,72,0.12); border-radius: 50%; filter: blur(60px);
+      pointer-events: none;
+    }
+    .registry-inner { position: relative; z-index: 1; }
+    .registry-title { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.5rem; color: #fecdd3; margin-bottom: 2.5rem; }
+    .registry-sublabel { font-size: 8px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.12em; color: #475569; display: block; margin-bottom: 1rem; }
+    .hcpcs-list { list-style: none; margin-bottom: 2.5rem; }
+    .hcpcs-item { display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.05); padding: 0.6rem 0; font-size: 0.9rem; }
+    .hcpcs-code { color: #64748b; font-family: 'Playfair Display', serif; font-style: italic; }
+    .hcpcs-desc { font-weight: 700; color: white; }
+    .lexicon-grid { display: flex; flex-direction: column; gap: 1rem; }
+    .lexicon-item { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 1rem; padding: 1.25rem; }
+    .lexicon-old-label { font-size: 7px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.1em; color: #475569; display: block; margin-bottom: 0.25rem; }
+    .lexicon-old { font-style: italic; color: #94a3b8; font-size: 0.85rem; margin-bottom: 0.6rem; }
+    .lexicon-new-label { font-size: 7px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.1em; color: #f43f5e; display: block; margin-bottom: 0.25rem; }
+    .lexicon-new { font-weight: 700; font-size: 1rem; color: white; }
+    .registry-notice { font-size: 9px; color: #475569; line-height: 1.6; font-style: italic; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 1.25rem; margin-top: 2rem; }
+
+    /* FOOTER */
+    footer { padding: 5rem 2rem; background: white; border-top: 1px solid var(--slate-100); text-align: center; position: relative; overflow: hidden; }
+    .footer-rule { width: 4rem; height: 1px; background: #fde68a; margin: 0 auto 2.5rem; }
+    .footer-quote { font-family: 'Playfair Display', serif; font-style: italic; font-size: clamp(1.5rem, 3vw, 2rem); color: #334155; line-height: 1.5; max-width: 40rem; margin: 0 auto 2rem; }
+    .footer-name { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.6em; color: #e11d48; }
+    .footer-title { font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #94a3b8; margin-top: 0.25rem; }
+    .footer-ghost { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-family: 'Playfair Display', serif; font-style: italic; font-size: 14vw; color: rgba(0,0,0,0.025); white-space: nowrap; pointer-events: none; user-select: none; }
+
+    /* MJAX */
+    .mjx-container { outline: none !important; }
+
+    /* RESPONSIVE */
+    @media (max-width: 768px) {
+      .mobile-toggle { display: block; }
+      
+      .nav-links { 
+        display: none; 
+        position: absolute;
+        top: 5.5rem;
+        left: 0;
+        right: 0;
+        background: rgba(251,249,247,0.98);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid rgba(226,232,240,0.6);
+        flex-direction: column;
+        padding: 2rem;
+        gap: 1.5rem;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.05);
+      }
+
+      /* State class toggled via JS */
+      .nav-links.is-active {
+        display: flex;
+      }
+
+      .nav-links a.nav-cta {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .hero { padding: 8rem 1.25rem 4rem; }
+      .hero-intro { padding: 1.75rem; }
+      .pillars { grid-template-columns: 1fr; }
+      .bridge-inner { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-inner">
+      <a href="/" class="nav-brand">
+        <div class="nav-brand-text">
+          <span class="brand-pink">Pixie's</span>
+          <span class="brand-gray">Pantry</span>
+        </div>
+      </a>
+      <div class="nav-links">
+        <a href="https://vapes.pixiespantryshop.com/">Provisions</a>
+        <a href="https://theaudit.pixiespantryshop.com/">The Audit</a>
+        <a href="https://sanctuary.pixiespantryshop.com/">Sanctuary</a>
+        <a href="https://support.pixiespantryshop.com/">Support</a>
+        <a href="https://vapes.pixiespantryshop.com/" class="nav-cta">
+          Enter Portal
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+      </div>
+      <button class="mobile-toggle" id="mobile-toggle" aria-label="Toggle Menu">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header>
+    <div class="hero">
+      <div class="hero-badge">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span>Clinical Verification</span>
+      </div>
+      <h1>The Audit</h1>
+      <div class="hero-intro">
+        <p>I am Miss Pixie. As a technologist and chronic illness advocate, I don't just sell things — I audit them. My commitment is to provide access to superior consumption technology that aligns with advanced physiological care. Pixie's Pantry is a verified distribution node, ensuring that every product is meticulously vetted for uncompromised quality and compliance.</p>
+        <p>We specialize in medical-grade thermal extraction devices, advanced aerosol delivery systems, and precision accessories. Our focus is on clinical integrity and material science, prioritizing lead-free borosilicate glass, Grade 2 Titanium, USP Class VI Silicone, and other medically compliant materials. We are pioneers in titrated thermal extraction, designing devices for inert material delivery that support advanced physiological care while explicitly contraindicating combustion.</p>
+        <p>Join our thriving community of discerning consumers and medical professionals. Learn more about our vetting process, product specifications, and the future of medical-grade consumption technology.</p>
+        <span class="hero-tagline">The Standard for Medical-Grade Consumology.</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- METHODOLOGY -->
+  <section class="methodology">
+    <div class="methodology-inner">
+      <div class="methodology-header">
+        <span class="section-label">Our Methodology</span>
+        <h2>We don't just review it.<br><em>We audit it for health.</em></h2>
+        <p class="methodology-quote">"Before a device ever gets a spot in our shop, it has to survive our clinical workflow. We look past the marketing gimmicks and focus entirely on engineering, material sourcing, and respiratory safety."</p>
+      </div>
+      <div class="pillars">
+        <div class="pillar">
+          <span class="pillar-tag">Material Safety (TTI)</span>
+          <h3>Vapor Path Purity</h3>
+          <p>We look for Total Thermal Isolation. If inhaled air passes over a circuit board, a battery, or cheap manufacturing glue, the device is immediately disqualified. We tear down every chassis to verify that the airpath is ≥&nbsp;98% composed of Borosilicate, Ceramic, 316L Stainless, Grade 2+ Titanium, or PEEK. This guarantees zero polymer off-gassing at temperatures up to 450°F. If we're pushing for FSA/HSA approval, we don't compromise here.</p>
+        </div>
+        <div class="pillar">
+          <span class="pillar-tag">Dosage Consistency (PTC)</span>
+          <h3>Thermal Stability</h3>
+          <p>Marketing departments love to claim "heats up in 10 seconds." What they don't tell you is that the heater crashes the moment you take a draw. We run rigorous thermocouple testing to ensure real-time temperature fluctuations remain ≤&nbsp;±&nbsp;2°F during active draw. Medical efficacy requires consistent thermal mass to ensure decarboxylation without ever breaching the 455°F combustion threshold. Zero benzene, zero carbon monoxide.</p>
+        </div>
+        <div class="pillar">
+          <span class="pillar-tag">Surgical Grade (SGC)</span>
+          <h3>Bio-Compatibility</h3>
+          <p>Lab conditions are great, but how does it handle real-world wear? If insurance is ever going to cover a unit, it has to be built with ISO 10993 or USP Class VI compliant materials. We ensure that surfaces in contact with your mouth or the raw plant matter do not cause cytotoxic reactions or systemic toxicity over time. If a device degrades quickly or uses questionable alloys, we tell you upfront.</p>
+        </div>
+        <div class="pillar">
+          <span class="pillar-tag">Clinical Protocol</span>
+          <h3>Sanitization & Hygiene</h3>
+          <p>A multi-use medical tool is useless if it can't be thoroughly cleaned. We mandate Autoclave-Compatible Geometry. To pass our audit, a device must be ≥&nbsp;90% submersible in 91% Isopropyl Alcohol or be able to withstand 250°F steam sterilization without warping, staining, or breaking down. If it can't be sanitized, it's a liability, not a clinical tool.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MGV-1 MATRIX — Full 8-row -->
+  <section class="matrix-section">
+    <div class="matrix-inner">
+      <div class="matrix-header">
+        <span class="section-label">Formal Audit Protocol</span>
+        <h2>The MGV-1 Verification Matrix</h2>
+        <p>The Medical-Grade Verification (Level 1) is a comprehensive material-science audit designed to reclassify hardware from "Lifestyle Accessory" to "Clinical Instrument."</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Audit Domain</th>
+              <th>MGV-1 Compliance Standard (Verification Protocol)</th>
+              <th>Clinical Risk Benchmark (Immediate Fail)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="domain-name">Vapor Path Composition</span><span class="domain-tag">Domain: Chemistry</span></td>
+              <td>Hermetically isolated airpath $\ge 98\%$ composed of <strong>ISO 3585 / Borosilicate 3.3</strong>, <strong>Grade 2 Titanium</strong>, or <strong>316L Stainless Steel</strong>.</td>
+              <td><span class="fail-label">Fail: Leachate Exposure</span><p>Air path intersection with circuit boards (PCB), lead-bearing solder, or non-food-grade alkaline battery housings.</p></td>
+            </tr>
+            <tr>
+              <td><span class="domain-name">Thermodynamic Stability</span><span class="domain-tag">Domain: Physics</span></td>
+              <td>Precision Thermoregulation Control (PTC) maintaining $\le \pm 2^{\circ}\mathrm{F}$ active stability during maximum cubic airflow ($> 15\text{ L/min}$).</td>
+              <td><span class="fail-label">Fail: Thermal Runaway</span><p>Surface temperatures breaching the <strong>$455^{\circ}\mathrm{F}$ combustion threshold</strong>, inducing carbon monoxide or benzene synthesis.</p></td>
+            </tr>
+            <tr>
+              <td><span class="domain-name">Molecular Adhesion</span><span class="domain-tag">Domain: VOC Mitigation</span></td>
+              <td>Total elimination of industrial cyanoacrylates or epoxies in high-heat zones. Component seals must utilize <strong>USP Class VI</strong> friction or compression fitting.</td>
+              <td><span class="fail-label">Fail: Chemical Off-Gassing</span><p>Presence of manufacturing residues, flux, or un-vetted adhesives that activate at operational temperatures ($> 300^{\circ}\mathrm{F}$).</p></td>
+            </tr>
+            <tr>
+              <td><span class="domain-name">Fracture Mechanics</span><span class="domain-tag">Domain: Structural</span></td>
+              <td>Polarized light verification of glass annealing uniformity. Coefficient of Linear Thermal Expansion ($3.3 \times 10^{-6}\,\mathrm{K}^{-1}$) must be consistent across the manifold.</td>
+              <td><span class="fail-label">Fail: Particulate Release</span><p>Un-annealed glass with localized stress concentrations susceptible to micro-fracture "dusting" during thermal shock cycles.</p></td>
+            </tr>
+            <tr>
+              <td><span class="domain-name">Bio-Security & Hygiene</span><span class="domain-tag">Domain: Biology</span></td>
+              <td><strong>Autoclave-Compatible Geometry.</strong> Surfaces must withstand $250^{\circ}\mathrm{F}$ steam or 91% ISO immersion without material pitting or oxidative decay.</td>
+              <td><span class="fail-label">Fail: Bio-Film Accumulation</span><p>Fixed internal reservoirs or non-removable mouthpieces that trap moisture and botanical debris, creating un-sanitizable pathogen traps.</p></td>
+            </tr>
+            <tr>
+              <td><span class="domain-name">Pneumatic Control</span><span class="domain-tag">Domain: Aerodynamics</span></td>
+              <td>Verification of standardized airflow resistance ($\le 2.0\text{ inH}_2\text{O}$). Integrated Pressure Regulation Valves to prevent high-velocity aerosol throat irritation.</td>
+              <td><span class="fail-label">Fail: Respiratory Stress</span><p>Excessive draw resistance or turbulent flow geometry that induces secondary pulmonary irritation unrelated to the medicine.</p></td>
+            </tr>
+            <tr>
+              <td><span class="domain-name">Logic Redundancy</span><span class="domain-tag">Domain: Safety Systems</span></td>
+              <td>Dual-layer protection: Software PID loop monitoring paired with a <strong>Physical Thermal Fuse</strong> (fail-safe) to isolate power during controller failure.</td>
+              <td><span class="fail-label">Fail: Systemic Failure</span><p>Single-point failure potential where a software bug allows unchecked heater activation during high-current charging or operation.</p></td>
+            </tr>
+            <tr>
+              <td><span class="domain-name">Metallurgical Traceability</span><span class="domain-tag">Domain: Metallurgy</span></td>
+              <td>Certificate of Conformance (CoC) verifying <strong>AISI 316L</strong> or <strong>ASTM B265 Grade 2 Titanium</strong>. Zero zinc, lead, or chromium-plating in aerosol zones.</td>
+              <td><span class="fail-label">Fail: Heavy Metal Toxicity</span><p>Evidence of surface flaking, oxidative pitting, or the use of unidentified "mystery alloys" in the heat-exchange manifold.</p></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPOSITION -->
+  <section class="exposition">
+    <div class="exposition-inner">
+      <div class="expo-intro" style="margin-bottom: 1rem;">
+        <h2>Giving Life to the MGV-1: The Blueprint for Respiratory Safety</h2>
+        <div style="margin-top:1.5rem;" class="expo-intro">
+          <p>For decades, the market for thermal extraction has operated in a legal and clinical "gray zone." Devices were sold as novelties, lifestyle gadgets, or "for aromatherapy use only," allowing manufacturers to bypass the rigorous material science standards required for medical equipment. This ends with the MGV-1 Protocol.</p>
+          <p>The Medical-Grade Verification (Level 1) is not just a checklist; it is an active defense system for the human respiratory tract. We exist because "FDA-cleared plastics" are not enough when they are heated to $450^{\circ}\mathrm{F}$. We exist because patients deserve to know if they are inhaling Grade 2 Titanium or a mystery alloy sourced from the lowest bidder.</p>
+        </div>
+      </div>
+
+      <div class="numbered-sections">
+
+        <!-- 01 -->
+        <div class="num-section">
+          <div class="num-header">
+            <span class="num-badge">01</span>
+            <span class="num-title">Who it Serves</span>
+          </div>
+          <div class="num-body">
+            <p><strong>The MGV-1 framework is the definitive safety standard for patients across the entire Clinical Therapeutic Spectrum.</strong> Our protocol is designed to protect those managing Oncological and Palliative needs, Neuro-Immunological disorders, Refractory Chronic Pain, and Behavioral Health complexities. Whether a condition is currently listed or pending through individual petition, if it involves chronic, terminal, or severely disabling symptoms, the MGV-1 serves as the mandatory bridge to safe, inert titration.</p>
+            <p>Living with a chronic or terminal condition is an exhaustive exercise in risk management. Whether you are navigating an autoimmune disorder, oncology care, or refractory chronic pain, your body is already working overtime. You shouldn't have to spend your limited energy wondering if your delivery hardware is off-gassing industrial glues or leaching heavy metals into your lungs.</p>
+            <p>The MGV-1 protocol is for the person who cannot afford a "minor" impurity. It serves the immuno-compromised, the palliative patient, and those managing neurological or spinal injuries where respiratory inflammation is a major physiological setback. While we align with the 25 clinical markers recognized in Mississippi — from Crohn's to Parkinson's — this standard is universal.</p>
+            <p>For us, "medical-grade" isn't a badge on a box; it's the peace of mind that comes from knowing your airpath is clean, every single time you draw.</p>
+          </div>
+          <details>
+            <summary>
+              <span class="summary-label">↓ Click for Layman's Explanation</span>
+              <svg class="summary-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="accordion-body">
+              <span class="accordion-body-label">In Simple Terms</span>
+              <p>This standard was created specifically for people living with serious, long-term, or life-limiting health conditions who depend on these devices every day — cancer, chronic pain, autoimmune diseases, neurological conditions, or any other serious illness.</p>
+              <p>The MGV-1 removes uncertainty by holding every device to hospital-grade safety standards, so patients can focus on feeling better instead of wondering if their equipment is quietly harming them.</p>
+            </div>
+          </details>
+        </div>
+
+        <!-- 02 -->
+        <div class="num-section">
+          <div class="num-header">
+            <span class="num-badge">02</span>
+            <span class="num-title">The Path to Legal Standing</span>
+          </div>
+          <div class="num-body">
+            <p><strong>Our final goal is the formal recodification of these devices.</strong> By adhering to ISO 13485 and HCPCS taxonomies, we are building the case for insurance coverage. We are moving from "vape shops" to "DME Suppliers," ensuring that medical-grade extraction is recognized as a human right for those in need of botanical therapy.</p>
+            <p>Right now, the industry is stuck in a legal gray area. High-end hardware is sold as "lifestyle accessories" because most retailers want to avoid the technical and regulatory burden of a clinical classification. When a device is labeled as a "novelty," the patient pays out-of-pocket, and the build quality is never held to a medical standard.</p>
+            <p>Our goal is the formal reclassification of this hardware from "Retail Goods" to "Clinical Instruments." We are pursuing the same federal registrations and third-party accreditations required of providers who supply life-sustaining equipment like oxygen concentrators and CPAP machines.</p>
+          </div>
+          <div class="strategy-box">
+            <span class="strategy-label">The Execution Strategy:</span>
+            <ul class="strategy-list">
+              <li class="strategy-item"><div class="strategy-dot"></div><p><strong>Material Accountability:</strong> We require a comprehensive material audit for every device in our clinical silo. If a manufacturer cannot prove their vapor path is inert and meets high-heat safety standards, they don't make the list.</p></li>
+              <li class="strategy-item"><div class="strategy-dot"></div><p><strong>Financial Infrastructure:</strong> We are navigating the specialized financial rails that bridge the gap between retail checkouts and pre-tax health dollars — identifying the specific technical requirements to allow these devices to be recognized as eligible health expenses at the point of sale.</p></li>
+              <li class="strategy-item"><div class="strategy-dot"></div><p><strong>Clinical Documentation:</strong> By pairing engineering teardowns with verified medical necessity, we are providing the "technical rebuttal" that insurance carriers require to move beyond the "paraphernalia" stigma.</p></li>
+            </ul>
+          </div>
+          <details>
+            <summary>
+              <span class="summary-label">↓ Click for Layman's Explanation</span>
+              <svg class="summary-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="accordion-body">
+              <p>Right now these devices are treated like recreational toys, which means patients usually have to pay the full price themselves. We are working to get them officially recognized by insurance companies and healthcare systems as legitimate medical equipment — similar to CPAP machines or oxygen concentrators. If we succeed, patients could eventually use their insurance or pre-tax health savings accounts (HSA/FSA) to help cover the cost.</p>
+            </div>
+          </details>
+        </div>
+
+        <!-- 03 -->
+        <div class="num-section">
+          <div class="num-header">
+            <span class="num-badge">03</span>
+            <span class="num-title">The Case for Harm Reduction Economics</span>
+          </div>
+          <div class="num-body">
+            <p>The current healthcare model is reactive. It waits for respiratory damage to happen and then bills for the treatment. We are advocating for a proactive shift. By reclassifying precision thermal extraction as <strong>Respiratory Harm Reduction</strong>, we are addressing the root of the risk: <strong>Combustion</strong>.</p>
+            <p>Standard "smoke shop" hardware is often built with materials that begin to degrade at the very temperatures required for effective titration. When a patient uses sub-standard hardware, they aren't just getting a poor experience — they are potentially inhaling heavy metal particulates and polymer off-gassing.</p>
+            <p>From an Auditor's perspective, the math is simple: Subsidizing a $500 medical-grade clinical instrument today is a fraction of the cost of treating a single avoidable respiratory complication five years from now. We aren't just auditing for "purity"; we are auditing for <strong>claim mitigation</strong>.</p>
+          </div>
+          <details>
+            <summary>
+              <span class="summary-label">↓ Click for Layman's Explanation</span>
+              <svg class="summary-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="accordion-body">
+              <p>Healthcare today usually waits until someone gets sick and then pays to treat the damage. We believe it makes more sense to prevent harm in the first place.</p>
+              <p>Using cheap, poorly made devices can slowly damage your lungs over time through toxic fumes or particles. A high-quality, medically safe device costs more upfront, but it can prevent expensive hospital visits, medications, and long-term health problems later. Investing in safe hardware now is far cheaper than paying for the medical consequences of unsafe hardware years down the road.</p>
+            </div>
+          </details>
+        </div>
+
+        <!-- 04 -->
+        <div class="num-section">
+          <div class="num-header">
+            <span class="num-badge">04</span>
+            <span class="num-title">Technical Documentation & Traceability</span>
+          </div>
+          <div class="num-body">
+            <p>Every device that clears the MGV-1 audit is issued a comprehensive <strong>Clinical Data Pack</strong>. We don't expect a patient or a healthcare provider to just "take our word for it." This packet includes the full engineering teardown report, categorized Material Safety Data Sheets (MSDS), and the specific HCPCS billing alignment for that unit.</p>
+            <p>A central component of this documentation is the <strong>Material Bill of Lading (MBL)</strong>. In the medical industry, if you can't prove what a device is made of, it doesn't exist. We mandate that manufacturers provide a line-item account of every material that touches the airpath — from the specific ceramic compound in the heating element to the USP Class VI silicone in the gaskets. This documentation allows us to perform a legitimate cytotoxicity audit.</p>
+          </div>
+          <details>
+            <summary>
+              <span class="summary-label">↓ Click for Layman's Explanation</span>
+              <svg class="summary-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="accordion-body">
+              <p>We don't just say "trust us" when it comes to safety. Every device we approve comes with complete, detailed paperwork that proves exactly what materials were used and how the device was built.</p>
+              <p>This includes a "Material Bill of Lading" — basically a full ingredients list for every part that touches the air you breathe. This level of transparency allows doctors and patients to have real confidence that the device is safe for long-term use, rather than relying on marketing claims.</p>
+            </div>
+          </details>
+        </div>
+
+        <!-- 05 -->
+        <div class="num-section">
+          <div class="num-header">
+            <span class="num-badge">05</span>
+            <span class="num-title">Quality Assurance & Continuous Audit</span>
+          </div>
+          <div class="num-body">
+            <p>The MGV-1 is not a one-and-done certification. As materials like PEEK polymers and ceramic binders evolve, our thresholds adjust. We are constantly monitoring the metallurgical leaching data and thermal stability reports from our production nodes. If a manufacturer changes their material source to a lower-grade alloy, they lose their MGV-1 status instantly.</p>
+            <p>Our continuous audit also mandates <strong>Autoclave-Compatible Geometry</strong>. A medical tool is a liability if it cannot be thoroughly sanitized. Most consumer glassware and electronic rigs feature complex, non-removable internal reservoirs. We look for "Pathogen Traps" — those hidden areas where moisture and organic matter accumulate. To pass our audit, a device must be capable of being fully sanitized through high-concentration isopropyl submersion or high-heat steam sterilization without material pitting or degradation.</p>
+          </div>
+          <details>
+            <summary>
+              <span class="summary-label">↓ Click for Layman's Explanation</span>
+              <svg class="summary-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="accordion-body">
+              <p>Safety isn't a one-time check — it's an ongoing commitment. We don't just test a device once and forget about it. We keep watching the manufacturers to make sure they don't quietly switch to cheaper or unsafe materials later.</p>
+              <p>We also require that every device can be thoroughly cleaned and sterilized. Many cheap devices have hidden spots where bacteria and mold can grow because they can't be properly cleaned. Our standard makes sure your device stays safe and hygienic for years of daily use.</p>
+            </div>
+          </details>
+        </div>
+
+      </div><!-- end numbered-sections -->
+
+      <!-- Protocol version footer -->
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; border-top:1px solid #f1f5f9; padding-top:2rem; margin-top:3rem;">
+        <p style="font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:0.12em; color:#94a3b8;">Protocol Version: 1.0.4 — Compiled by the Auditor Node.</p>
+        <div style="display:flex; gap:0.75rem;">
+          <span style="padding:0.4rem 0.9rem; border:1px solid #fecdd3; border-radius:9999px; font-size:8px; font-weight:900; text-transform:uppercase; color:#e11d48; letter-spacing:0.1em;">ISO 13485 Alignment</span>
+          <span style="padding:0.4rem 0.9rem; border:1px solid #fecdd3; border-radius:9999px; font-size:8px; font-weight:900; text-transform:uppercase; color:#e11d48; letter-spacing:0.1em;">ASTM F2913 Standards</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- FIELD GUIDE -->
+  <section class="field-guide">
+    <div class="field-guide-inner">
+      <h2>The Auditor's Field Guide: Expanded Queries</h2>
+      <div class="faq-list">
+
+        <div class="faq-item">
+          <p class="faq-q">"Why is 'Total Thermal Isolation' (TTI) a deal-breaker?"</p>
+          <p class="faq-a">Most consumer devices are built with a "form over function" mindset. If the air you inhale passes over the motherboard, the battery, or through a chamber held together by industrial adhesives, you aren't just inhaling medicine — you're inhaling a chemical cocktail. At high temperatures, standard plastics and solder can off-gas volatile organic compounds (VOCs). If we can't verify a hermetically sealed airpath that is physically separated from the electronics, the device is a respiratory liability. Period.</p>
+        </div>
+        <hr class="faq-divider">
+
+        <div class="faq-item">
+          <p class="faq-q">"What is the actual risk of 'Mystery Metal' in cheaper devices?"</p>
+          <p class="faq-a">"Mystery Metal" usually refers to cheap zinc alloys or chrome-plated plastics used in heat sinks and vapor paths to cut costs. Under thermal stress, these materials can flake or undergo oxidative breakdown, releasing heavy metal particulates (like lead or cadmium) directly into the aerosol. The MGV-1 requires 316L Surgical Steel or Grade 2 Titanium because these materials are bio-inert and stable at the $400^{\circ}\mathrm{F}+$ temperatures required for extraction. If a manufacturer won't disclose their metallurgical source, they don't get the seal.</p>
+        </div>
+        <hr class="faq-divider">
+
+        <div class="faq-item">
+          <p class="faq-q">"How does the MGV-1 distinguish between 'Vaporization' and 'Combustion'?"</p>
+          <p class="faq-a">This is where the math matters. Combustion — the literal burning of plant matter — starts at approximately $451^{\circ}\mathrm{F}$. This process creates benzene, carbon monoxide, and tar. The MGV-1 mandates Precision Thermoregulation Control (PTC) that acts as a hard ceiling. We audit the heater's ability to stay within the "safe titration window" (typically $350^{\circ}\mathrm{F}$–$430^{\circ}\mathrm{F}$). If a device has a "runaway" heater that breaches the combustion threshold during a heavy draw, it fails the thermodynamic domain.</p>
+        </div>
+        <hr class="faq-divider">
+
+        <div class="faq-item">
+          <p class="faq-q">"What is a 'Material Bill of Lading' (MBL) and why is it required?"</p>
+          <p class="faq-a">In the medical world, you don't take a manufacturer's word for it; you check their receipts. An MBL is a technical document that lists every single material used in the construction of a device, right down to the specific ceramic binder and O-ring polymer (e.g., USP Class VI Silicone). We require this document because it's the only way to perform a legitimate cytotoxicity audit. If a brand says their device is "medical-grade" but won't provide an MBL, they're using the term for marketing, not for medicine.</p>
+        </div>
+        <hr class="faq-divider">
+
+        <div class="faq-item">
+          <p class="faq-q">"Does insurance cover the accessories, or just the extraction device?"</p>
+          <p class="faq-a">We have to be surgical here to protect the integrity of the claim. Generally, insurance and HSA/FSA funds are designated for the Durable Medical Equipment (DME) — the primary delivery tool itself. While the extraction unit is billable, "lifestyle" accessories like cleaning kits, flavored wraps, or storage jars are often excluded. Our system is designed to segregate these SKUs at the point of sale so your reimbursement claim is audit-proof and focused strictly on the technology required for your care.</p>
+        </div>
+        <hr class="faq-divider">
+
+        <div class="faq-item">
+          <p class="faq-q">"How does the MGV-1 manage the risk of Bio-Film and Pathogen Trap?"</p>
+          <p class="faq-a">In the medical world, if you can't clean it, you can't use it. Most consumer glassware and electronic rigs feature complex, non-removable internal geometries that are impossible to fully sanitize. Over time, these areas capture moisture and organic material, creating a "Bio-Film" — a breeding ground for bacteria and mold. Our audit requires Autoclave-Compatible Geometry. This means the device must be either fully submersible in 91% ISO or capable of withstanding high-heat steam sterilization without degrading. If a device has a "hidden" reservoir or a non-removable mouthpiece that traps moisture, it is an immediate clinical fail.</p>
+        </div>
+        <hr class="faq-divider">
+
+        <div class="faq-item">
+          <p class="faq-q">"Why is 'Chain of Custody' more important than the brand name on the box?"</p>
+          <p class="faq-a">You can buy a Storz &amp; Bickel or a DaVinci from a hundred different sites, but if they aren't a Verified Distribution Node, you have no guarantee of the material's integrity. The market is flooded with high-end clones that look identical but use lead-based solder and un-vetted plastics to save on costs. Pixie's Pantry operates as a closed-loop system. We work directly with manufacturers and verified supply chain partners to ensure that the device we audit is the exact device that reaches your door. We don't drop-ship because we can't audit what we can't touch.</p>
+        </div>
+        <hr class="faq-divider">
+
+        <div class="faq-item">
+          <p class="faq-q">"What is the 'Clinical vs. Recreational' Data Threshold?"</p>
+          <p class="faq-a">The difference between a "vape" and a TED is the data backing it. Most brands market to "vibes"; we market to "specs." To pass the MGV-1, a product must cross our Data Threshold, involving a 5-step engineering cross-reference. We look for specific material markers — like the Coefficient of Linear Thermal Expansion in glass or the Grade 2+ certification in Titanium. If a product lacks this transparency in its technical manual, our script flags it for manual rejection. We aren't just looking for "quality"; we are looking for the verifiable engineering data that allows a physician to confidently sign a Letter of Medical Necessity.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- CLINICAL BRIDGE -->
+  <section class="bridge">
+    <div class="bridge-inner">
+      <div class="bridge-left">
+        <span class="section-label">Research & Validation</span>
+        <h2>The Clinical Bridge: Reclassifying Hardware as DME</h2>
+        <p class="intro-quote">"The industry standard is to treat these as lifestyle accessories. Our standard is to treat them as Durable Medical Equipment (DME). To bridge this gap, we rely on hard engineering data and established healthcare taxonomies."</p>
+
+        <div class="science-block">
+          <span class="science-label">Material Science Integrity</span>
+          <p>Our laboratory-grade borosilicate glass utilizes a Coefficient of Linear Thermal Expansion of $3.3 \times 10^{-6}\,\mathrm{K}^{-1}$. This specifies an extreme resistance to thermal shock, ensuring that the internal vapor path remains micro-fracture-free during rapid heating cycles. We only verify alloys like 316L Stainless and Grade 2+ Titanium due to their proven bio-inert properties and resistance to oxidative stress at standard extraction temperatures.</p>
+        </div>
+
+        <div class="science-block amber">
+          <span class="science-label amber">Thermodynamic Purity</span>
+          <p>Combustion ($> 455^{\circ}\mathrm{F}$) introduces benzene and carbon monoxide. The MGV-1 Framework mandates Precision Thermoregulation Control (PTC) to ensure active decarboxylation stays within the safe titration window. By maintaining a real-time stability of $\leq \pm 2^{\circ}\mathrm{F}$, we eliminate the risk of accidental combustion, transforming a "vape" into a clinical Thermal Extraction Device (TED).</p>
+        </div>
+      </div>
+
+      <div class="registry-card">
+        <div class="registry-glow"></div>
+        <div class="registry-inner">
+          <h3 class="registry-title">Healthcare Integration Registry</h3>
+
+          <span class="registry-sublabel">Common HCPCS Billing Codes</span>
+          <ul class="hcpcs-list">
+            <li class="hcpcs-item"><span class="hcpcs-code">E1399</span><span class="hcpcs-desc">DME, Miscellaneous</span></li>
+            <li class="hcpcs-item"><span class="hcpcs-code">E0570</span><span class="hcpcs-desc">Nebulizer, Ultrasonic</span></li>
+            <li class="hcpcs-item"><span class="hcpcs-code">E0619</span><span class="hcpcs-desc">Steam Vaporizer</span></li>
+          </ul>
+
+          <span class="registry-sublabel">The Lexicon Transition</span>
+          <div class="lexicon-grid">
+            <div class="lexicon-item">
+              <span class="lexicon-old-label">Legacy Term</span>
+              <div class="lexicon-old">"Vape / Vaporizer"</div>
+              <span class="lexicon-new-label">Clinical Reclassification</span>
+              <div class="lexicon-new">Thermal Extraction Device</div>
+            </div>
+            <div class="lexicon-item">
+              <span class="lexicon-old-label">Legacy Term</span>
+              <div class="lexicon-old">"Bong / Water Pipe"</div>
+              <span class="lexicon-new-label">Clinical Reclassification</span>
+              <div class="lexicon-new">Hydrated Particulate Filter</div>
+            </div>
+            <div class="lexicon-item">
+              <span class="lexicon-old-label">Legacy Term</span>
+              <div class="lexicon-old">"Grinder"</div>
+              <span class="lexicon-new-label">Clinical Reclassification</span>
+              <div class="lexicon-new">Botanical Homogenizer</div>
+            </div>
+          </div>
+
+          <p class="registry-notice">Notice: Pixie's Pantry operates as a registered NPI holder (Taxonomy: 332B00000X). We are actively bridging the gap between high-end manufacturing (ISO 13485) and patient-led respiratory therapy.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-rule"></div>
+    <p class="footer-quote">"Transparency isn't a feature — it's the foundation."</p>
+    <p class="footer-name">— Dusty Lyn McLean</p>
+    <p class="footer-title">Founder & Chief Auditor</p>
+    <div class="footer-ghost">Pixie's Pantry</div>
+  </footer>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Re-run MathJax if needed after dynamic content
+      if (window.MathJax && window.MathJax.typeset) {
+        window.MathJax.typeset();
+      }
+
+      // Mobile Nav Logic
+      const mobileToggle = document.getElementById('mobile-toggle');
+      const navLinks = document.querySelector('.nav-links');
+
+      if (mobileToggle && navLinks) {
+        mobileToggle.addEventListener('click', () => {
+          navLinks.classList.toggle('is-active');
+        });
+      }
+    });
+  </script>
+</body>
+</html>
